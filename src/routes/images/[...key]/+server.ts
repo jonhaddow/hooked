@@ -7,6 +7,6 @@ export const GET: RequestHandler = async ({ locals, params }) => {
 	const found = await getImage(locals.db, params.key);
 	if (!found) error(404, 'No such image');
 	return new Response(found.bytes, {
-		headers: { 'content-type': found.type, 'cache-control': 'private, max-age=604800' }
+		headers: { 'content-type': found.type, 'cache-control': 'private, max-age=31536000, immutable' }
 	});
 };
