@@ -276,8 +276,10 @@
 			</ol>
 		{/if}
 		{#if term.images}{@render strip(term.images, `Photos of ${term.meaning}`)}{/if}
-		{#if term.video}
-			<a class="video" href={term.video} target="_blank" rel="noopener">Watch the video ↗</a>
+		{#if term.video && /^https?:\/\//i.test(term.video)}
+			<a class="video" href={term.video} target="_blank" rel="noopener noreferrer">
+				Watch the video ↗
+			</a>
 		{/if}
 	{/if}
 </Sheet>
