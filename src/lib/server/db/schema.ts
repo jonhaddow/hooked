@@ -2,7 +2,7 @@ import { integer, index, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlit
 import { STATUSES } from '../../project.ts';
 
 /** People who can sign in (Google accounts). */
-export const user = sqliteTable('user', {
+export const user = sqliteTable('hooked_user', {
 	id: integer('id').primaryKey({ autoIncrement: true }),
 	email: text('email').notNull().unique(),
 	name: text('name').notNull()
@@ -12,7 +12,7 @@ export type User = typeof user.$inferSelect;
 
 /** Signed-in sessions. The id is the SHA-256 of the cookie's token, never the token itself. */
 export const session = sqliteTable(
-	'session',
+	'hooked_session',
 	{
 		id: text('id').primaryKey(),
 		userId: integer('user_id')
@@ -20,11 +20,11 @@ export const session = sqliteTable(
 			.references(() => user.id, { onDelete: 'cascade' }),
 		expiresAt: text('expires_at').notNull()
 	},
-	(t) => [index('session_user_idx').on(t.userId)]
+	(t) => [index('hooked_session_user_idx').on(t.userId)]
 );
 
 /** A pattern, its sections and steps as JSON (the Pattern type in lib/pattern.ts). */
-export const pattern = sqliteTable('pattern', {
+export const pattern = sqliteTable('hooked_pattern', {
 	id: integer('id').primaryKey({ autoIncrement: true }),
 	slug: text('slug').notNull().unique(),
 	title: text('title').notNull(),
@@ -34,7 +34,7 @@ export const pattern = sqliteTable('pattern', {
 });
 
 /** A pattern's photos, base64 JPEGs of a few tens of KB. Keyed `<slug>/<name>`. */
-export const image = sqliteTable('image', {
+export const image = sqliteTable('hooked_image', {
 	key: text('key').primaryKey(),
 	type: text('type').notNull(),
 	data: text('data').notNull()
@@ -46,7 +46,7 @@ export const image = sqliteTable('image', {
  * done several times ("Rnd 6–12").
  */
 export const progress = sqliteTable(
-	'progress',
+	'hooked_progress',
 	{
 		userId: integer('user_id')
 			.notNull()
@@ -66,7 +66,7 @@ export const progress = sqliteTable(
  * ticks; without one, `percent` is set by hand.
  */
 export const project = sqliteTable(
-	'project',
+	'hooked_project',
 	{
 		id: integer('id').primaryKey({ autoIncrement: true }),
 		userId: integer('user_id')
@@ -80,5 +80,5 @@ export const project = sqliteTable(
 		createdAt: text('created_at').notNull(),
 		updatedAt: text('updated_at').notNull()
 	},
-	(t) => [index('project_user_idx').on(t.userId)]
+	(t) => [index('hooked_project_user_idx').on(t.userId)]
 );

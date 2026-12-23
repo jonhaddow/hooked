@@ -1,11 +1,11 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "325f5b7c-9344-440a-833c-2521c1ec98cb",
+  "id": "f6bfc7d6-b6e3-403f-9912-d6aaf99ea40d",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
-    "image": {
-      "name": "image",
+    "hooked_image": {
+      "name": "hooked_image",
       "columns": {
         "key": {
           "name": "key",
@@ -35,8 +35,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "pattern": {
-      "name": "pattern",
+    "hooked_pattern": {
+      "name": "hooked_pattern",
       "columns": {
         "id": {
           "name": "id",
@@ -82,8 +82,8 @@
         }
       },
       "indexes": {
-        "pattern_slug_unique": {
-          "name": "pattern_slug_unique",
+        "hooked_pattern_slug_unique": {
+          "name": "hooked_pattern_slug_unique",
           "columns": [
             "slug"
           ],
@@ -95,8 +95,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "progress": {
-      "name": "progress",
+    "hooked_progress": {
+      "name": "hooked_progress",
       "columns": {
         "user_id": {
           "name": "user_id",
@@ -136,10 +136,10 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "progress_user_id_user_id_fk": {
-          "name": "progress_user_id_user_id_fk",
-          "tableFrom": "progress",
-          "tableTo": "user",
+        "hooked_progress_user_id_hooked_user_id_fk": {
+          "name": "hooked_progress_user_id_hooked_user_id_fk",
+          "tableFrom": "hooked_progress",
+          "tableTo": "hooked_user",
           "columnsFrom": [
             "user_id"
           ],
@@ -149,10 +149,10 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "progress_pattern_id_pattern_id_fk": {
-          "name": "progress_pattern_id_pattern_id_fk",
-          "tableFrom": "progress",
-          "tableTo": "pattern",
+        "hooked_progress_pattern_id_hooked_pattern_id_fk": {
+          "name": "hooked_progress_pattern_id_hooked_pattern_id_fk",
+          "tableFrom": "hooked_progress",
+          "tableTo": "hooked_pattern",
           "columnsFrom": [
             "pattern_id"
           ],
@@ -164,20 +164,130 @@
         }
       },
       "compositePrimaryKeys": {
-        "progress_user_id_pattern_id_key_pk": {
+        "hooked_progress_user_id_pattern_id_key_pk": {
           "columns": [
             "user_id",
             "pattern_id",
             "key"
           ],
-          "name": "progress_user_id_pattern_id_key_pk"
+          "name": "hooked_progress_user_id_pattern_id_key_pk"
         }
       },
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "session": {
-      "name": "session",
+    "hooked_project": {
+      "name": "hooked_project",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "pattern_id": {
+          "name": "pattern_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "percent": {
+          "name": "percent",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "hooked_project_user_idx": {
+          "name": "hooked_project_user_idx",
+          "columns": [
+            "user_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "hooked_project_user_id_hooked_user_id_fk": {
+          "name": "hooked_project_user_id_hooked_user_id_fk",
+          "tableFrom": "hooked_project",
+          "tableTo": "hooked_user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "hooked_project_pattern_id_hooked_pattern_id_fk": {
+          "name": "hooked_project_pattern_id_hooked_pattern_id_fk",
+          "tableFrom": "hooked_project",
+          "tableTo": "hooked_pattern",
+          "columnsFrom": [
+            "pattern_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "hooked_session": {
+      "name": "hooked_session",
       "columns": {
         "id": {
           "name": "id",
@@ -202,8 +312,8 @@
         }
       },
       "indexes": {
-        "session_user_idx": {
-          "name": "session_user_idx",
+        "hooked_session_user_idx": {
+          "name": "hooked_session_user_idx",
           "columns": [
             "user_id"
           ],
@@ -211,10 +321,10 @@
         }
       },
       "foreignKeys": {
-        "session_user_id_user_id_fk": {
-          "name": "session_user_id_user_id_fk",
-          "tableFrom": "session",
-          "tableTo": "user",
+        "hooked_session_user_id_hooked_user_id_fk": {
+          "name": "hooked_session_user_id_hooked_user_id_fk",
+          "tableFrom": "hooked_session",
+          "tableTo": "hooked_user",
           "columnsFrom": [
             "user_id"
           ],
@@ -229,8 +339,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "user": {
-      "name": "user",
+    "hooked_user": {
+      "name": "hooked_user",
       "columns": {
         "id": {
           "name": "id",
@@ -255,8 +365,8 @@
         }
       },
       "indexes": {
-        "user_email_unique": {
-          "name": "user_email_unique",
+        "hooked_user_email_unique": {
+          "name": "hooked_user_email_unique",
           "columns": [
             "email"
           ],

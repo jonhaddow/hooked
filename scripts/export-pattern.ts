@@ -14,20 +14,20 @@ if (!/^[a-z0-9-]+$/.test(slug)) throw new Error('Slugs are lowercase words and d
 function query<T>(sql: string): T[] {
 	const out = execFileSync(
 		'npx',
-		['wrangler', 'd1', 'execute', 'hooked', ...flags, '--json', `--command=${sql}`],
+		['wrangler', 'd1', 'execute', 'household', ...flags, '--json', `--command=${sql}`],
 		{ encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
 	);
 	return (JSON.parse(out) as { results: T[] }[])[0].results;
 }
 
-const [row] = query<{ data: string }>(`SELECT data FROM pattern WHERE slug = '${slug}'`);
+const [row] = query<{ data: string }>(`SELECT data FROM hooked_pattern WHERE slug = '${slug}'`);
 if (!row) throw new Error(`No pattern ${slug}`);
 const dir = `patterns/${slug}`;
 mkdirSync(`${dir}/images`, { recursive: true });
 writeFileSync(`${dir}/pattern.json`, JSON.stringify(JSON.parse(row.data), null, '\t') + '\n');
 
 const images = query<{ key: string; data: string }>(
-	`SELECT key, data FROM image WHERE key LIKE '${slug}/%'`
+	`SELECT key, data FROM hooked_image WHERE key LIKE '${slug}/%'`
 );
 for (const { key, data } of images)
 	writeFileSync(`${dir}/images/${key.slice(slug.length + 1)}.jpg`, Buffer.from(data, 'base64'));
