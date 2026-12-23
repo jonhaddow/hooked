@@ -18,7 +18,7 @@ Each round or step of a pattern gets a tick, repeated rounds count up a tap at a
 ```sh
 npm install
 npm run db:migrate:local
-npx wrangler d1 execute hooked --local --command "INSERT INTO user (email, name) VALUES ('you@example.com', 'You')"
+npx wrangler d1 execute household --local --command "INSERT INTO hooked_user (email, name) VALUES ('you@example.com', 'You')"
 cp .dev.vars.example .dev.vars
 node scripts/import-pattern.ts <slug> --local   # a pattern in patterns/<slug>/
 npm run dev    # the login page has dev-only "Sign in as" buttons

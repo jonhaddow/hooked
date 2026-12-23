@@ -43,20 +43,20 @@ for (const s of pattern.sections) {
 
 const q = (s: string) => `'${s.replaceAll("'", "''")}'`;
 const sql = [
-	`INSERT INTO pattern (slug, title, designer, data, created_at) VALUES (${q(slug)}, ${q(pattern.title)}, ${q(pattern.designer)}, ${q(JSON.stringify(pattern))}, ${q(new Date().toISOString())})
+	`INSERT INTO hooked_pattern (slug, title, designer, data, created_at) VALUES (${q(slug)}, ${q(pattern.title)}, ${q(pattern.designer)}, ${q(JSON.stringify(pattern))}, ${q(new Date().toISOString())})
 	ON CONFLICT (slug) DO UPDATE SET title = excluded.title, designer = excluded.designer, data = excluded.data;`,
-	`DELETE FROM image WHERE key LIKE ${q(`${slug}/%`)};`,
+	`DELETE FROM hooked_image WHERE key LIKE ${q(`${slug}/%`)};`,
 	// Only the photos the pattern uses.
 	...[...new Set(used)].map(
 		(n) =>
-			`INSERT INTO image (key, type, data) VALUES (${q(`${slug}/${n}`)}, 'image/jpeg', '${readFileSync(`${dir}/images/${n}.jpg`).toString('base64')}');`
+			`INSERT INTO hooked_image (key, type, data) VALUES (${q(`${slug}/${n}`)}, 'image/jpeg', '${readFileSync(`${dir}/images/${n}.jpg`).toString('base64')}');`
 	)
 ].join('\n');
 
 const out = `.wrangler/import-${slug}.sql`;
 mkdirSync('.wrangler', { recursive: true });
 writeFileSync(out, sql);
-execFileSync('npx', ['wrangler', 'd1', 'execute', 'hooked', ...flags, `--file=${out}`], {
+execFileSync('npx', ['wrangler', 'd1', 'execute', 'household', ...flags, `--file=${out}`], {
 	stdio: 'inherit'
 });
 console.log(`Imported ${pattern.title} with ${new Set(used).size} photos.`);

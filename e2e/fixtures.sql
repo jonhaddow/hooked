@@ -1,6 +1,6 @@
 -- Made-up data for the end-to-end tests.
-INSERT INTO user (email, name) VALUES ('alex@example.com', 'Alex'), ('sam@example.com', 'Sam');
-INSERT INTO pattern (slug, title, designer, data, created_at) VALUES ('test-bear', 'Test Bear', 'Someone', '{
+INSERT INTO hooked_user (email, name) VALUES ('alex@example.com', 'Alex'), ('sam@example.com', 'Sam');
+INSERT INTO hooked_pattern (slug, title, designer, data, created_at) VALUES ('test-bear', 'Test Bear', 'Someone', '{
 	"slug": "test-bear",
 	"title": "Test Bear",
 	"designer": "Someone",
@@ -28,7 +28,7 @@ INSERT INTO pattern (slug, title, designer, data, created_at) VALUES ('test-bear
 		}
 	]
 }', '2026-10-24T00:00:00.000Z');
-INSERT INTO pattern (slug, title, designer, data, created_at) VALUES ('test-scarf', 'Test Scarf', 'Another', '{
+INSERT INTO hooked_pattern (slug, title, designer, data, created_at) VALUES ('test-scarf', 'Test Scarf', 'Another', '{
 	"slug": "test-scarf",
 	"title": "Test Scarf",
 	"designer": "Another",
