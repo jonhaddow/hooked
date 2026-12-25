@@ -105,7 +105,7 @@
 	<h2>Delete “{project.name}”?</h2>
 	<p class="muted">Its notes go too. Ticks on the pattern stay.</p>
 	<form method="POST" action="?/delete" class="confirm">
-		<Button class="w-full">Delete</Button>
+		<Button full>Delete</Button>
 	</form>
 </Sheet>
 

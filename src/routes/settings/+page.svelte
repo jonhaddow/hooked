@@ -24,7 +24,7 @@
 	</section>
 
 	<form method="POST" action="/logout">
-		<Button variant="destructive" class="w-full">Sign out ({data.user?.name})</Button>
+		<Button variant="destructive" full>Sign out ({data.user?.name})</Button>
 	</form>
 </main>
 
