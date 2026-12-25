@@ -1,48 +1,70 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import { image, pattern, progress } from './db/schema.ts';
 import type { DB } from './db/index.ts';
 import { totals, type Pattern, type Progress } from '../pattern.ts';
 
-async function progressOf(db: DB, userId: number, patternId: number): Promise<Progress> {
+/** All progress rows for a person, grouped by pattern id. */
+export async function progressByPattern(
+	db: DB,
+	userId: number,
+	patternIds?: number[]
+): Promise<Map<number, Progress>> {
+	if (patternIds && patternIds.length === 0) return new Map();
+	// D1 allows at most 100 bound values per query; fall back to all of this user's rows above 90.
+	const where =
+		patternIds && patternIds.length <= 90
+			? and(eq(progress.userId, userId), inArray(progress.patternId, patternIds))
+			: eq(progress.userId, userId);
 	const rows = await db
-		.select({ key: progress.key, done: progress.done })
+		.select({ patternId: progress.patternId, key: progress.key, done: progress.done })
 		.from(progress)
-		.where(and(eq(progress.userId, userId), eq(progress.patternId, patternId)));
-	return Object.fromEntries(rows.map((r) => [r.key, r.done]));
+		.where(where);
+	const byPattern = new Map<number, Progress>();
+	for (const r of rows) {
+		let p = byPattern.get(r.patternId);
+		if (!p) {
+			p = {};
+			byPattern.set(r.patternId, p);
+		}
+		p[r.key] = r.done;
+	}
+	return byPattern;
 }
 
 /** A stored pattern, with how many of its steps this person has done. */
-export async function withTotals(db: DB, userId: number, row: { id: number; data: string }) {
+export function withTotals(row: { data: string }, prog: Progress = {}) {
 	const data = JSON.parse(row.data) as Pattern;
-	return { data, ...totals(data, await progressOf(db, userId, row.id)) };
+	return { data, ...totals(data, prog) };
 }
 
 /** Every pattern, with how far this person has got. */
 export async function listPatterns(db: DB, userId: number) {
-	const rows = await db.select().from(pattern).orderBy(pattern.title);
-	return Promise.all(
-		rows.map(async (row) => {
-			const { data, done, total } = await withTotals(db, userId, row);
-			return {
-				slug: row.slug,
-				title: row.title,
-				designer: row.designer,
-				craft: data.craft ?? 'crochet',
-				cover: data.cover ?? null,
-				done,
-				total
-			};
-		})
-	);
+	const [rows, byPattern] = await Promise.all([
+		db.select().from(pattern).orderBy(pattern.title),
+		progressByPattern(db, userId)
+	]);
+	return rows.map((row) => {
+		const { data, done, total } = withTotals(row, byPattern.get(row.id));
+		return {
+			slug: row.slug,
+			title: row.title,
+			designer: row.designer,
+			craft: data.craft ?? 'crochet',
+			cover: data.cover ?? null,
+			done,
+			total
+		};
+	});
 }
 
 export async function getPattern(db: DB, slug: string, userId: number) {
 	const [row] = await db.select().from(pattern).where(eq(pattern.slug, slug));
 	if (!row) return null;
+	const byPattern = await progressByPattern(db, userId, [row.id]);
 	return {
 		id: row.id,
 		pattern: JSON.parse(row.data) as Pattern,
-		progress: await progressOf(db, userId, row.id)
+		progress: byPattern.get(row.id) ?? {}
 	};
 }
 

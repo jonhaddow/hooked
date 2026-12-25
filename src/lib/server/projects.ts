@@ -1,7 +1,8 @@
 import { and, desc, eq } from 'drizzle-orm';
 import { pattern, project } from './db/schema.ts';
 import type { DB } from './db/index.ts';
-import { withTotals } from './patterns.ts';
+import { progressByPattern, withTotals } from './patterns.ts';
+import type { Progress } from '../pattern.ts';
 import type { Status } from '../project.ts';
 
 export type ProjectFields = {
@@ -23,11 +24,11 @@ function select(db: DB) {
 type Row = Awaited<ReturnType<ReturnType<typeof select>['all']>>[number];
 
 /** A project for showing; a linked pattern's progress is this person's ticks on it. */
-async function view(db: DB, userId: number, { project: p, pattern: row }: Row) {
+function view({ project: p, pattern: row }: Row, prog?: Progress) {
 	let linked = null;
 	let percent = p.percent;
 	if (row) {
-		const { data, done, total } = await withTotals(db, userId, row);
+		const { data, done, total } = withTotals(row, prog);
 		percent = total ? Math.round((done / total) * 100) : 0;
 		linked = { id: row.id, slug: row.slug, title: row.title, cover: data.cover ?? null };
 	}
@@ -37,12 +38,16 @@ async function view(db: DB, userId: number, { project: p, pattern: row }: Row) {
 /** Someone's projects, latest changed first. */
 export async function listProjects(db: DB, userId: number) {
 	const rows = await select(db).where(eq(project.userId, userId)).orderBy(desc(project.updatedAt));
-	return Promise.all(rows.map((r) => view(db, userId, r)));
+	const patternIds = [...new Set(rows.flatMap((r) => (r.pattern ? [r.pattern.id] : [])))];
+	const byPattern = await progressByPattern(db, userId, patternIds);
+	return rows.map((r) => view(r, r.pattern ? byPattern.get(r.pattern.id) : undefined));
 }
 
 export async function getProject(db: DB, userId: number, id: number) {
 	const [row] = await select(db).where(and(eq(project.id, id), eq(project.userId, userId)));
-	return row ? view(db, userId, row) : null;
+	if (!row) return null;
+	const byPattern = row.pattern ? await progressByPattern(db, userId, [row.pattern.id]) : undefined;
+	return view(row, row.pattern ? byPattern?.get(row.pattern.id) : undefined);
 }
 
 /** Patterns to link a project to. */
