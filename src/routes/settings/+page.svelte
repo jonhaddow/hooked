@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button } from '#lib/components/ui/button/index.ts';
+	import Button from '#lib/components/Button.svelte';
 	import type { PageProps } from './$types';
 	let { data }: PageProps = $props();
 </script>
@@ -24,7 +24,7 @@
 	</section>
 
 	<form method="POST" action="/logout">
-		<Button variant="destructive" class="w-full">Sign out ({data.user?.name})</Button>
+		<Button variant="destructive" full>Sign out ({data.user?.name})</Button>
 	</form>
 </main>
 
