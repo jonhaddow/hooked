@@ -1,39 +1,32 @@
-<script lang="ts" module>
+<script lang="ts">
 	import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
 
-	export type ButtonVariant = 'default' | 'outline' | 'secondary' | 'destructive';
-	export type ButtonSize = 'default' | 'sm';
+	type ButtonVariant = 'default' | 'outline' | 'secondary' | 'destructive';
+	type ButtonSize = 'default' | 'sm';
 
-	type WithElementRef<T, U extends HTMLElement = HTMLElement> = T & { ref?: U | null };
-
-	export type ButtonProps = WithElementRef<HTMLButtonAttributes> &
-		WithElementRef<HTMLAnchorAttributes> & {
+	type Props = HTMLButtonAttributes &
+		HTMLAnchorAttributes & {
 			variant?: ButtonVariant;
 			size?: ButtonSize;
 			full?: boolean;
 		};
-</script>
 
-<script lang="ts">
 	let {
 		class: className,
 		variant = 'default',
 		size = 'default',
 		full = false,
-		ref = $bindable(null),
 		href = undefined,
 		// Unset, like a plain button: a submit button inside a form.
 		type,
 		disabled,
 		children,
 		...restProps
-	}: ButtonProps = $props();
+	}: Props = $props();
 </script>
 
 {#if href}
 	<a
-		bind:this={ref}
-		data-slot="button"
 		data-variant={variant}
 		data-size={size}
 		class={['btn', full && 'full', className]}
@@ -47,8 +40,6 @@
 	</a>
 {:else}
 	<button
-		bind:this={ref}
-		data-slot="button"
 		data-variant={variant}
 		data-size={size}
 		class={['btn', full && 'full', className]}

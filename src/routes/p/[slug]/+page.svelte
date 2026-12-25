@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Button } from '#lib/components/ui/button/index.ts';
+	import Button from '#lib/components/Button.svelte';
 	import Sheet from '#lib/components/Sheet.svelte';
 	import {
 		copiesDone,

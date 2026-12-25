@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { Button } from '#lib/components/ui/button/index.ts';
+	import Button from '#lib/components/Button.svelte';
 	import { imageUrl } from '#lib/pattern.ts';
 	import { STATUS_NAMES } from '#lib/project.ts';
 	import type { PageProps } from './$types';

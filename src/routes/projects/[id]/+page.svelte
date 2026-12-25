@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import Sheet from '#lib/components/Sheet.svelte';
-	import { Button } from '#lib/components/ui/button/index.ts';
+	import Button from '#lib/components/Button.svelte';
 	import { STATUSES, STATUS_NAMES } from '#lib/project.ts';
 	import type { PageProps } from './$types';
 
